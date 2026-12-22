@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miryam Gakosso, portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Karla:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--beige:#eadfce;--nude:#d9b5a0;--bleu:#14244a;--noir:#000;--blanc:#fff;--gris:#a7a19b}
+*{box-sizing:border-box;margin:0}
+body{font:1.05rem/1.6 Karla,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Young Serif",serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(2.6rem,7vw,5.5rem)} h2{font-size:clamp(2rem,5vw,3.6rem)}
+a{color:inherit}
+main{display:flex;height:100dvh;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+section{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;display:flex;padding:3rem 7vw 8rem}
+.in{margin:auto;width:100%;max-width:62rem}
+.beige{background:var(--beige)}.nude{background:var(--nude)}.blanc{background:var(--blanc)}
+.bleu{background:var(--bleu);color:var(--beige)}.noir{background:var(--noir);color:var(--beige)}
+.note{font:600 1.6rem Caveat,cursive;margin:.4rem 0 1.8rem;transform:rotate(-2deg);transform-origin:left}
+.cols{display:grid;gap:2.5rem;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr))}
+ul,ol{padding-left:1.2rem} li,p{margin-bottom:.7rem;max-width:65ch} h3{margin-bottom:.8rem}
+/* Couverture : un vinyle avec la photo au centre */
+.disque{width:min(100%,24rem,48vh);aspect-ratio:1;border-radius:50%;margin:auto;display:grid;place-items:center;background:repeating-radial-gradient(#000 0 3px,#262626 4px 5px)}
+.disque img{width:58%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 25%;border:6px solid var(--nude)}
+.joue{animation:tour 8s linear infinite} @keyframes tour{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.joue{animation:none}}
+.btn{display:inline-block;font:700 1rem Karla,sans-serif;padding:.7rem 1.2rem;margin:.4rem .4rem 0 0;border:2px solid;border-radius:2rem;background:none;color:inherit;cursor:pointer;text-decoration:none}
+/* Barre tissée et liste des pistes */
+nav{position:fixed;inset:auto 0 0;background:var(--noir);color:var(--beige);display:flex;align-items:center;gap:.4rem;padding:1rem .8rem .7rem}
+nav::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(115deg,var(--nude) 0 10px,var(--bleu) 10px 20px,var(--beige) 20px 24px,var(--gris) 24px 30px)}
+nav button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:.3rem .6rem;white-space:nowrap}
+#pistes{display:flex;overflow-x:auto;flex:1;scrollbar-width:none}
+#pistes [aria-current]{background:var(--beige);color:var(--noir);border-radius:2rem}
+:focus-visible{outline:3px solid #6f8fe0}
+</style></head><body>
+<main id="m"></main>
+<nav aria-label="Pistes"><button id="prec" aria-label="Précédent">◀</button><div id="pistes"></div><button id="suiv" aria-label="Suivant">▶</button></nav>
+<script src="contenu.js"></script>
+<script>
+const C=CONTENU, m=document.getElementById('m'), P=document.getElementById('pistes');
+const liste=(a,t='ul')=>a?`<${t}>${a.map(x=>`<li>${x}</li>`).join('')}</${t}>`:'';
+const page=(f,h)=>`<section class="${f}"><div class="in">${h}</div></section>`;
+let h=page('bleu',`<div class="cols"><div><h1>${C.nom}</h1><p class="note">chanter, écrire, dessiner, cuisiner, coder</p><p>${C.accroche}</p><p><b>${C.recherche}</b></p><button class="btn" data-va="1">Découvrir</button>${C.voix?'<button class="btn" id="voix">Écouter ma voix</button>':''}</div><div class="disque" id="disque"><img src="${C.photo}" alt="Portrait de ${C.nom}"></div></div>`);
+h+=C.pistes.map(p=>page(p.fond,`<h2>${p.titre}</h2><p class="note">${p.note}</p>`+(p.ingredients
+ ?`<div class="cols"><div><h3>Ingrédients</h3>${liste(p.ingredients)}</div><div><h3>Préparation</h3>${liste(p.preparation,'ol')}<h3>À la dégustation</h3><p>${p.resultat}</p></div></div>`
+ :(p.texte||[]).map(t=>`<p>${t}</p>`).join('')+liste(p.liste)))).join('');
+h+=page('noir',`<h2>La suite s’écrit à deux</h2><p class="note">matondo, merci</p><p>${C.recherche}.</p><a class="btn" href="mailto:${C.email}">M’écrire</a><a class="btn" href="${C.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="${C.github}" target="_blank" rel="noopener">GitHub</a><p>${C.email}</p>`);
+m.innerHTML=h;
+const noms=['Couverture',...C.pistes.map(p=>p.titre),'Contact'];
+P.innerHTML=noms.map((n,i)=>`<button data-va="${i}">${i+1}. ${n}</button>`).join('');
+let i=0;
+const va=n=>m.scrollTo({left:Math.max(0,Math.min(noms.length-1,n))*m.clientWidth,behavior:'smooth'});
+const marque=()=>{i=Math.round(m.scrollLeft/m.clientWidth);[...P.children].forEach((b,k)=>k==i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));P.scrollTo({left:P.children[i].offsetLeft-P.offsetLeft-40})};
+m.onscroll=marque;marque();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-va]');if(b)va(+b.dataset.va)});
+prec.onclick=()=>va(i-1);suiv.onclick=()=>va(i+1);
+onkeydown=e=>{if(e.key=='ArrowRight')va(i+1);if(e.key=='ArrowLeft')va(i-1)};
+if(C.voix){const a=new Audio(C.voix),d=document.getElementById('disque');voix.onclick=()=>a.paused?a.play():a.pause();a.onplay=()=>d.classList.add('joue');a.onpause=()=>d.classList.remove('joue')}
+</script></body></html>
